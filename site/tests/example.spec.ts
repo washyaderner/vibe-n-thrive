@@ -74,6 +74,7 @@ test.describe('Pricing (2026-12: session bundles by inquiry only, no bundle pric
     await expect(bundles).toContainText('(208) 353-0597');
     await expect(bundles.getByRole('link', { name: /Call Carson/ })).toHaveAttribute('href', 'tel:+12083530597');
     await expect(bundles.getByRole('link', { name: /Text Carson/ })).toHaveAttribute('href', 'sms:+12083530597');
+    await expect(bundles.getByRole('link', { name: '(208) 353-0597', exact: true })).toHaveAttribute('href', 'tel:+12083530597');
   });
 
   test('call and text buttons are big enough to tap on a phone', async ({ page }) => {

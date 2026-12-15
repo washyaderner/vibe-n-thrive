@@ -50,10 +50,12 @@ const phone = { display: '(208) 353-0597', e164: '+12083530597' };
         </div>
         <p class="pricing__per">multi-session packages</p>
         <p class="pricing__desc">Planning a series of sessions? Call or text Carson to talk through a bundle that fits your journey.</p>
-        <p class="pricing__phone">{phone.display}</p>
-        <div class="pricing__contact">
-          <a href={`tel:${phone.e164}`} class="btn btn--outline" aria-label={`Call Carson at ${phone.display}`}>Call</a>
-          <a href={`sms:${phone.e164}`} class="btn btn--outline" aria-label={`Text Carson at ${phone.display}`}>Text</a>
+        <div class="pricing__reach">
+          <p class="pricing__phone"><a href={`tel:${phone.e164}`}>{phone.display}</a></p>
+          <div class="pricing__contact">
+            <a href={`tel:${phone.e164}`} class="btn btn--outline" aria-label={`Call Carson at ${phone.display}`}>Call</a>
+            <a href={`sms:${phone.e164}`} class="btn btn--outline" aria-label={`Text Carson at ${phone.display}`}>Text</a>
+          </div>
         </div>
       </div>
     </div>
@@ -154,12 +156,29 @@ const phone = { display: '(208) 353-0597', e164: '+12083530597' };
     letter-spacing: -0.02em;
   }
 
+  .pricing__reach {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
   .pricing__phone {
     font-size: 1.25rem;
     font-weight: 600;
-    color: var(--color-teal-dark);
     letter-spacing: 0.01em;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .pricing__phone a {
+    color: var(--color-teal-dark);
+    text-decoration: none;
+    display: inline-block;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .pricing__phone a:hover {
+    text-decoration: underline;
   }
 
   .pricing__contact {
@@ -167,7 +186,6 @@ const phone = { display: '(208) 353-0597', e164: '+12083530597' };
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
     width: 100%;
-    margin-top: auto;
   }
 
   .pricing__contact .btn {
