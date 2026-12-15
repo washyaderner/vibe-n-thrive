@@ -50,19 +50,36 @@ test.describe('Lymphatic Drainage section', () => {
   });
 });
 
-test.describe('Pricing (2026-12: session bundles by inquiry only, no bundle prices)', () => {
-  test('keeps the drop-in rate and lists no bundle tiers or prices', async ({ page }) => {
+test.describe('Pricing (2026-12: session bundles and event rates by inquiry only, no prices)', () => {
+  test('keeps the drop-in rate and lists no bundle or event prices', async ({ page }) => {
     await page.goto('/');
     const pricing = page.locator('#pricing');
     await expect(pricing.getByRole('heading', { name: 'Drop-In Alignment' })).toBeVisible();
     await expect(pricing).toContainText('$70 to $100');
     await expect(pricing).toContainText('sliding scale');
-    for (const gone of ['The Reset', 'Harmony Deep Dive', 'Total Recalibration', '$240', '$440', '$600', '/session', 'Most Popular']) {
+    for (const gone of ['The Reset', 'Harmony Deep Dive', 'Total Recalibration', '$240', '$440', '$600', '/session', 'Most Popular', '$350', '$500']) {
       await expect(pricing).not.toContainText(gone);
     }
-    // Event rates are separate from session bundles and stay.
-    await expect(pricing.locator('.pricing__events')).toContainText('$350');
-    await expect(pricing.locator('.pricing__events')).toContainText('$500');
+    // The hidden event form's dropdown must not carry prices either.
+    await expect(page.locator('#event-hours option[value*="$"]')).toHaveCount(0);
+  });
+
+  test('points event rate questions to a call or text with working links', async ({ page }) => {
+    await page.goto('/');
+    const events = page.locator('#event-rates');
+    await expect(events.getByRole('heading', { name: 'Event Rates' })).toBeVisible();
+    await expect(events).toContainText('By Inquiry');
+    await expect(events).toContainText('Call or text Carson');
+    await expect(events.getByRole('link', { name: /Call Carson about events/ })).toHaveAttribute('href', 'tel:+12083530597');
+    await expect(events.getByRole('link', { name: /Text Carson about events/ })).toHaveAttribute('href', 'sms:+12083530597');
+    await expect(events.getByRole('link', { name: '(208) 353-0597', exact: true })).toHaveAttribute('href', 'tel:+12083530597');
+    // The email inquiry form still opens and closes.
+    const toggle = events.getByRole('button', { name: /Send an event inquiry/ });
+    await toggle.click();
+    await expect(page.locator('#events-form')).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await toggle.click();
+    await expect(page.locator('#events-form')).toBeHidden();
   });
 
   test('points bundle questions to a call or text with working links', async ({ page }) => {
@@ -80,14 +97,18 @@ test.describe('Pricing (2026-12: session bundles by inquiry only, no bundle pric
   test('call and text buttons are big enough to tap on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    const bundles = page.locator('#session-bundles');
-    await bundles.scrollIntoViewIfNeeded();
-    for (const name of [/Call Carson/, /Text Carson/]) {
-      const box = await bundles.getByRole('link', { name }).boundingBox();
-      expect(box).not.toBeNull();
-      expect(box!.height).toBeGreaterThanOrEqual(44);
-      expect(box!.width).toBeGreaterThanOrEqual(44);
+    for (const id of ['#session-bundles', '#event-rates']) {
+      const block = page.locator(id);
+      await block.scrollIntoViewIfNeeded();
+      for (const name of [/^Call Carson/, /^Text Carson/]) {
+        const box = await block.getByRole('link', { name }).boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.height).toBeGreaterThanOrEqual(44);
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+      }
     }
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(390);
   });
 });
 
