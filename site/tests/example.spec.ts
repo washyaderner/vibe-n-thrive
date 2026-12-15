@@ -50,6 +50,46 @@ test.describe('Lymphatic Drainage section', () => {
   });
 });
 
+test.describe('Pricing (2026-12: session bundles by inquiry only, no bundle prices)', () => {
+  test('keeps the drop-in rate and lists no bundle tiers or prices', async ({ page }) => {
+    await page.goto('/');
+    const pricing = page.locator('#pricing');
+    await expect(pricing.getByRole('heading', { name: 'Drop-In Alignment' })).toBeVisible();
+    await expect(pricing).toContainText('$70 to $100');
+    await expect(pricing).toContainText('sliding scale');
+    for (const gone of ['The Reset', 'Harmony Deep Dive', 'Total Recalibration', '$240', '$440', '$600', '/session', 'Most Popular']) {
+      await expect(pricing).not.toContainText(gone);
+    }
+    // Event rates are separate from session bundles and stay.
+    await expect(pricing.locator('.pricing__events')).toContainText('$350');
+    await expect(pricing.locator('.pricing__events')).toContainText('$500');
+  });
+
+  test('points bundle questions to a call or text with working links', async ({ page }) => {
+    await page.goto('/');
+    const bundles = page.locator('#session-bundles');
+    await expect(bundles.getByRole('heading', { name: 'Session Bundles' })).toBeVisible();
+    await expect(bundles).toContainText('By Inquiry');
+    await expect(bundles).toContainText('Call or text Carson');
+    await expect(bundles).toContainText('(208) 353-0597');
+    await expect(bundles.getByRole('link', { name: /Call Carson/ })).toHaveAttribute('href', 'tel:+12083530597');
+    await expect(bundles.getByRole('link', { name: /Text Carson/ })).toHaveAttribute('href', 'sms:+12083530597');
+  });
+
+  test('call and text buttons are big enough to tap on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const bundles = page.locator('#session-bundles');
+    await bundles.scrollIntoViewIfNeeded();
+    for (const name of [/Call Carson/, /Text Carson/]) {
+      const box = await bundles.getByRole('link', { name }).boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
+
 test.describe('Location (2026-11: Portland only, no street address or map)', () => {
   test('says Portland and shows no street address, map, or old locations', async ({ page }) => {
     await page.goto('/');
