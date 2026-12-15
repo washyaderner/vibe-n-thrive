@@ -11,7 +11,7 @@ const dropIn = {
   ],
 };
 
-// Session bundles are by inquiry only (Carson, 2026-12-14): no bundle prices on the site.
+// Session bundles and event rates are by inquiry only (Carson, 2026-12-14): no bundle or event prices on the site.
 // Same number as his Google Business listing and the booking section.
 const phone = { display: '(208) 353-0597', e164: '+12083530597' };
 ---
@@ -60,21 +60,19 @@ const phone = { display: '(208) 353-0597', e164: '+12083530597' };
       </div>
     </div>
 
-    <div class="pricing__events">
+    <div class="pricing__events" id="event-rates">
       <h3 class="pricing__events-title">Event Rates</h3>
       <p class="pricing__events-subtitle">Bring vibroacoustic therapy to your group event, retreat or wellness gathering.</p>
-      <div class="pricing__events-options">
-        <div class="pricing__events-option">
-          <span class="pricing__events-amount">$350</span>
-          <span class="pricing__events-duration">5 hours</span>
-        </div>
-        <span class="pricing__events-divider" aria-hidden="true"></span>
-        <div class="pricing__events-option">
-          <span class="pricing__events-amount">$500</span>
-          <span class="pricing__events-duration">8 hours</span>
+      <p class="pricing__events-amount">By Inquiry</p>
+      <p class="pricing__events-note">Call or text Carson to talk through rates for your event.</p>
+      <div class="pricing__reach pricing__reach--events">
+        <p class="pricing__phone"><a href={`tel:${phone.e164}`}>{phone.display}</a></p>
+        <div class="pricing__contact">
+          <a href={`tel:${phone.e164}`} class="btn btn--outline" aria-label={`Call Carson about events at ${phone.display}`}>Call</a>
+          <a href={`sms:${phone.e164}`} class="btn btn--outline" aria-label={`Text Carson about events at ${phone.display}`}>Text</a>
         </div>
       </div>
-      <button class="btn btn--primary" id="events-form-toggle" aria-expanded="false" aria-controls="events-form">Inquire About Events</button>
+      <button type="button" class="pricing__events-email" id="events-form-toggle" aria-expanded="false" aria-controls="events-form">Prefer email? Send an event inquiry</button>
 
       <form
         id="events-form"
@@ -100,8 +98,8 @@ const phone = { display: '(208) 353-0597', e164: '+12083530597' };
             <label for="event-hours">Hours Needed</label>
             <select id="event-hours" name="hours">
               <option value="" selected disabled>Select an option</option>
-              <option value="5 hours ($350)">5 hours ($350)</option>
-              <option value="8 hours ($500)">8 hours ($500)</option>
+              <option value="5 hours">5 hours</option>
+              <option value="8 hours">8 hours</option>
               <option value="Not sure yet">Not sure yet</option>
             </select>
           </div>
@@ -262,42 +260,45 @@ const phone = { display: '(208) 353-0597', e164: '+12083530597' };
     line-height: 1.6;
   }
 
-  .pricing__events-options {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2rem;
-    margin-bottom: 1.75rem;
-  }
-
-  .pricing__events-option {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-  }
-
   .pricing__events-amount {
     font-size: 2rem;
     font-weight: 700;
     color: var(--color-gray-900);
     letter-spacing: -0.02em;
+    margin: 0 auto 0.5rem;
   }
 
-  .pricing__events-duration {
-    font-size: 0.875rem;
-    color: var(--color-gray-400);
-    font-weight: 500;
+  .pricing__events-note {
+    font-size: 0.9375rem;
+    color: var(--color-gray-600);
+    line-height: 1.6;
+    margin: 0 auto 1.25rem;
   }
 
-  .pricing__events-divider {
-    width: 1px;
-    height: 3rem;
-    background: rgba(0, 0, 0, 0.1);
+  .pricing__reach--events {
+    max-width: 360px;
+    margin: 0 auto;
+    padding-top: 0;
+    border-top: none;
   }
 
-  .pricing__events .btn {
-    min-width: 220px;
+  .pricing__events-email {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-teal-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    margin-top: 1rem;
+  }
+
+  .pricing__events-email:hover {
+    color: var(--color-teal);
   }
 
   /* --- Event Inquiry Form --- */
